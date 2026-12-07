@@ -10,7 +10,8 @@
 #   just logs-<stack>  — tail logs for a single stack
 #   just up-extras     — bring up opt-in extras (Vaultwarden + n8n)
 #   just ps            — show all running containers
-#   just pull          — pull latest images for all stacks
+#   just pull          — pull latest images for all stacks (excluding extras)
+#   just pull-extras   — pull latest images for opt-in extras
 
 set dotenv-load
 
@@ -273,7 +274,7 @@ logs-extras:
 ps:
     docker ps --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"
 
-# Pull latest images for all stacks (extras included)
+# Pull latest images for all stacks except extras (runner is profile-gated, so skipped too)
 pull:
     docker compose -f core/docker-compose.yml pull
     docker compose -f arr/docker-compose.yml pull
@@ -284,6 +285,9 @@ pull:
     docker compose -f obs/docker-compose.yml pull
     docker compose -f auth/docker-compose.yml pull
     docker compose -f games/docker-compose.yml pull
+
+# Pull latest images for opt-in extras
+pull-extras:
     docker compose -f extras/docker-compose.yml pull
 
 # Restart a single service by name across all compose files
