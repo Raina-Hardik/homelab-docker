@@ -260,6 +260,84 @@ services:
     networks:
       - homelab
 
+  # ── HLBuilder ───────────────────────────────────────────────────────────────
+  # Login is disabled (GOOGLE_CLIENT_ID left empty): everyone on the tailnet is
+  # "Local Admin". MCP at /mcp still requires a personal access token.
+  hlbuilder-db:
+    image: postgres:17
+    container_name: hlbuilder-db
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - POSTGRES_USER=homelab
+      - POSTGRES_PASSWORD=${HLBUILDER_DB_PASSWORD}
+      - POSTGRES_DB=homelab_builder
+    volumes:
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/hlbuilder/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homelab -d homelab_builder"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - homelab
+
+  hlbuilder-ipam:
+    image: ghcr.io/butterski/homelab-builder-ipam:latest
+    container_name: hlbuilder-ipam
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PORT=8081
+    networks:
+      - homelab
+
+  hlbuilder-backend:
+    image: ghcr.io/butterski/homelab-builder-backend:latest
+    container_name: hlbuilder-backend
+    restart: unless-stopped
+    depends_on:
+      hlbuilder-db:
+        condition: service_healthy
+      hlbuilder-ipam:
+        condition: service_started
+    environment:
+      - TZ=${TZ}
+      - SERVER_PORT=8080
+      - IPAM_URL=http://hlbuilder-ipam:8081
+      - GIN_MODE=debug
+      - DB_TYPE=postgres
+      - DB_HOST=hlbuilder-db
+      - DB_PORT=5432
+      - DB_USER=homelab
+      - DB_PASSWORD=${HLBUILDER_DB_PASSWORD}
+      - DB_NAME=homelab_builder
+      - DB_SSLMODE=disable
+      - GOOGLE_CLIENT_ID=
+      - JWT_SECRET=
+      - MCP_ENABLED=true
+      - ASSISTANT_ENABLED=true
+      - SECRETS_KEY=${HLBUILDER_SECRETS_KEY}
+      - PUBLIC_APP_URL=https://hl.${TS_DOMAIN}
+    networks:
+      homelab:
+      hlbuilder:
+        # the frontend's nginx.conf hardcodes http://backend:8080; keep that name off the shared network
+        aliases:
+          - backend
+
+  hlbuilder-web:
+    image: ghcr.io/butterski/homelab-builder-frontend:latest
+    container_name: hlbuilder-web
+    restart: unless-stopped
+    depends_on:
+      - hlbuilder-backend
+    networks:
+      - homelab
+      - hlbuilder
+
 networks:
   homelab:
     external: true
+  hlbuilder:

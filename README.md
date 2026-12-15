@@ -35,6 +35,7 @@ This document describes the current running architecture and how to operate it. 
 - Immich Redis
 - Nextcloud
 - Nextcloud MariaDB
+- HLBuilder (homelab planner + MCP server; web, backend, IPAM, PostgreSQL)
 
 ### Backup
 - Zerobyte (restic control plane)
@@ -295,6 +296,7 @@ Common endpoints:
 - `https://feishin.<TS_DOMAIN>`
 - `https://immich.<TS_DOMAIN>`
 - `https://affine.<TS_DOMAIN>`
+- `https://hl.<TS_DOMAIN>` (HLBuilder; MCP at `/mcp`)
 - `https://nextcloud.<TS_DOMAIN>`
 - `https://backup.<TS_DOMAIN>`
 - `https://forgejo.<TS_DOMAIN>`
@@ -337,6 +339,7 @@ Use `.env.example` as the source of truth. Important groups:
 - ARR VPN: `VPN_*`, `OPENVPN_USER`, `OPENVPN_PASSWORD`
 - Cloud: `IMMICH_DB_PASSWORD`, `REDIS_PASSWORD`, `NEXTCLOUD_*`
 - Cloud: `ONLYOFFICE_JWT_SECRET`, `JWT_HEADER`
+- Cloud: `HLBUILDER_DB_PASSWORD`, `HLBUILDER_SECRETS_KEY`
 - Backup: `ZEROBYTE_APP_SECRET`
 - Obs: `BESZEL_KEY`
 - Auth: `ENCRYPTION_KEY`
@@ -354,6 +357,7 @@ Some services need UI-driven setup after containers are healthy:
 - Pocket ID: configure providers/apps/policies via `https://pocketid.<TS_DOMAIN>`
 - Uptime Kuma: create monitors in UI at `https://uptime.<TS_DOMAIN>`
 - Tdarr: create a Flow at `https://tdarr.<TS_DOMAIN>` that (1) transcodes to H.265 using the `hevc_vaapi` encoder and (2) scales to ≤1080p. Add your media libraries pointing to `/media/tv`, `/media/movies`, `/media/anime`, `/media/music`.
+- HLBuilder: login is disabled (anyone on the tailnet is Local Admin). For MCP, open `https://hl.<TS_DOMAIN>` → Settings → MCP access → Create token (shown once), then save it to `~/.config/opencode/hlbuilder-token` (no trailing newline, `chmod 600`) and add an `mcp.hlbuilder` remote entry to `opencode.jsonc` with header `Authorization: Bearer {file:~/.config/opencode/hlbuilder-token}`, URL `https://hl.<TS_DOMAIN>/mcp`
 - Runner: generate a registration token in Forgejo (Site Admin → Actions → Runners → Create Runner), set `FORGEJO_RUNNER_TOKEN` in `.env`, then run `just up-runner`
 
 ## Music discovery

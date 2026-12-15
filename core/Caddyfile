@@ -119,6 +119,12 @@ affine.{$TS_DOMAIN} {
 	import common_proxy affine:3010
 }
 
+hl.{$TS_DOMAIN} {
+	bind tailscale/hl
+	import common
+	import common_proxy hlbuilder-web:80
+}
+
 immich.{$TS_DOMAIN} {
 	bind tailscale/immich
 	import common

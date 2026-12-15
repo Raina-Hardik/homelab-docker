@@ -76,6 +76,7 @@ _mkdirs:
         {{ host_mount_root }}/affine/storage \
         {{ host_mount_root }}/affine/config \
         {{ host_mount_root }}/affine/postgres \
+        {{ host_mount_root }}/hlbuilder/postgres \
         {{ host_mount_root }}/nextcloud \
         {{ host_mount_root }}/nextcloud-db \
         {{ host_mount_root }}/onlyoffice/data \
