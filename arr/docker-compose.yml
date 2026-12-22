@@ -124,6 +124,32 @@ services:
       retries: 5
       start_period: 40s
 
+  # ── Book Search / Download ────────────────────────────────────────────────────
+  # Search by title, author or ISBN. Shares Gluetun's network, so downloads go
+  # through the VPN and Prowlarr / qBittorrent are reachable on localhost.
+  # Finished books land in downloads/books-ingest, which Calibre-Web Automated
+  # (media stack) imports. Healthcheck is built into the image.
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:latest
+    container_name: shelfmark
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - PROWLARR_URL=http://localhost:9696
+      - PROWLARR_TORRENT_CLIENT=qbittorrent
+      - QBITTORRENT_URL=http://localhost:8080
+    volumes:
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/shelfmark:/config
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/downloads/books-ingest:/books
+      # Must match qBittorrent's path so completed torrents can be found.
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/downloads:/downloads
+
   # ── Media Request Manager ─────────────────────────────────────────────────────
   # Seerr is the single entry point for media requests. Direct Tailscale routes
   # for Sonarr and Radarr are removed from the Caddyfile — access only via Seerr.

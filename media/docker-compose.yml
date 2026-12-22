@@ -153,6 +153,30 @@ services:
     depends_on:
       - navidrome
 
+  # ── Ebook Library ─────────────────────────────────────────────────────────────
+  # Imports whatever lands in the ingest folder (and DELETES it from there), so
+  # never point ingest at a folder qBittorrent is seeding from.
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    container_name: calibre-web-automated
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/calibre-web:/config
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/media/books:/calibre-library
+      - ${HOST_MOUNT_ROOT:-/mnt/docker}/downloads/books-ingest:/cwa-book-ingest
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -o /dev/null http://127.0.0.1:8083/login || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - homelab
+
   # ── Tag Repair (opt-in, one-shot) ─────────────────────────────────────────────
   # Not started by `just up`. Run with `just retag-music` to match the library
   # against MusicBrainz and write MBIDs only. Tags only, no file moves.

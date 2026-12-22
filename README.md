@@ -18,6 +18,7 @@ This document describes the current running architecture and how to operate it. 
 - FlareSolverr (Cloudflare bypass proxy for Prowlarr indexers, internal only)
 - Sonarr (TV show automation)
 - Radarr (movie automation)
+- Shelfmark (book search and download by title or ISBN, routed through Gluetun)
 - Tdarr (H.265/≤1080p re-encoder, Intel iGPU-accelerated via VA-API)
 
 ### Media
@@ -26,6 +27,7 @@ This document describes the current running architecture and how to operate it. 
 - Navidrome (music server)
 - Feishin (music player UI for Navidrome)
 - Music Grabber (music download automation)
+- Calibre-Web Automated (ebook library and reader)
 
 ### Cloud
 - AFFiNE (documentation/workspace)
@@ -294,6 +296,8 @@ Common endpoints:
 - `https://anime.<TS_DOMAIN>`
 - `https://navidrome.<TS_DOMAIN>`
 - `https://feishin.<TS_DOMAIN>`
+- `https://shelfmark.<TS_DOMAIN>` (book search)
+- `https://books.<TS_DOMAIN>` (ebook library)
 - `https://immich.<TS_DOMAIN>`
 - `https://affine.<TS_DOMAIN>`
 - `https://hl.<TS_DOMAIN>` (HLBuilder; MCP at `/mcp`)
@@ -319,7 +323,7 @@ Extras routes are defined but commented in `core/Caddyfile`:
   - Exception: Tdarr server port (8266) — required for external node connectivity
   - Exception: Minecraft (25565/tcp) — game protocol, direct TCP, no HTTP proxy
 - qBittorrent uses `network_mode: service:gluetun` (no independent network)
-- Prowlarr is also routed through Gluetun
+- Prowlarr and Shelfmark are also routed through Gluetun
 - Beszel agent runs on host networking (`0.0.0.0:45876`)
 - Beszel hub is accessed via Caddy (`beszel.<TS_DOMAIN>`)
 
@@ -358,6 +362,8 @@ Some services need UI-driven setup after containers are healthy:
 - Uptime Kuma: create monitors in UI at `https://uptime.<TS_DOMAIN>`
 - Tdarr: create a Flow at `https://tdarr.<TS_DOMAIN>` that (1) transcodes to H.265 using the `hevc_vaapi` encoder and (2) scales to ≤1080p. Add your media libraries pointing to `/media/tv`, `/media/movies`, `/media/anime`, `/media/music`.
 - HLBuilder: login is disabled (anyone on the tailnet is Local Admin). For MCP, open `https://hl.<TS_DOMAIN>` → Settings → MCP access → Create token (shown once), then save it to `~/.config/opencode/hlbuilder-token` (no trailing newline, `chmod 600`) and add an `mcp.hlbuilder` remote entry to `opencode.jsonc` with header `Authorization: Bearer {file:~/.config/opencode/hlbuilder-token}`, URL `https://hl.<TS_DOMAIN>/mcp`
+- Calibre-Web Automated: log in at `https://books.<TS_DOMAIN>` as `admin` / `admin123` and change the password immediately
+- Shelfmark (`https://shelfmark.<TS_DOMAIN>`): enable authentication; in Settings add the Prowlarr API key and the qBittorrent login; for direct downloads, turn on Direct Download and add your own mirror URLs (none ship with the app)
 - Runner: generate a registration token in Forgejo (Site Admin → Actions → Runners → Create Runner), set `FORGEJO_RUNNER_TOKEN` in `.env`, then run `just up-runner`
 
 ## Music discovery

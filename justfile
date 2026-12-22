@@ -57,6 +57,10 @@ _mkdirs:
         {{ host_mount_root }}/gluetun \
         {{ host_mount_root }}/qbittorrent \
         {{ host_mount_root }}/downloads \
+        {{ host_mount_root }}/downloads/books-ingest \
+        {{ host_mount_root }}/media/books \
+        {{ host_mount_root }}/calibre-web \
+        {{ host_mount_root }}/shelfmark \
         {{ host_mount_root }}/media/tv \
         {{ host_mount_root }}/media/movies \
         {{ host_mount_root }}/media/music/playlists \

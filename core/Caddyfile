@@ -74,6 +74,18 @@ feishin.{$TS_DOMAIN} {
 	import common_proxy feishin:9180
 }
 
+books.{$TS_DOMAIN} {
+	bind tailscale/books
+	import common
+	import common_proxy calibre-web-automated:8083
+}
+
+shelfmark.{$TS_DOMAIN} {
+	bind tailscale/shelfmark
+	import common
+	import common_proxy gluetun:8084
+}
+
 seer.{$TS_DOMAIN} {
 	bind tailscale/seer
 	import common
