@@ -98,10 +98,10 @@ music.{$TS_DOMAIN} {
 	import common_proxy music-grabber:8080
 }
 
-tdarr.{$TS_DOMAIN} {
-	bind tailscale/tdarr
+smelt.{$TS_DOMAIN} {
+	bind tailscale/smelt
 	import common
-	import common_proxy tdarr:8265
+	import common_proxy smelt:7700
 }
 
 prowlarr.{$TS_DOMAIN} {

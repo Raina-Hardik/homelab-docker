@@ -97,10 +97,7 @@ _mkdirs:
         {{ host_mount_root }}/zerobyte \
         {{ host_mount_root }}/vaultwarden \
         {{ host_mount_root }}/n8n \
-        {{ host_mount_root }}/tdarr/server \
-        {{ host_mount_root }}/tdarr/configs \
-        {{ host_mount_root }}/tdarr/logs \
-        {{ host_mount_root }}/tdarr/cache \
+        {{ host_mount_root }}/smelt \
         {{ host_mount_root }}/mc
     # On SELinux hosts (Fedora/RHEL), newly created dirs under a home directory
     # inherit user_home_t which Docker containers cannot write to. Relabel to

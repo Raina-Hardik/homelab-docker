@@ -19,7 +19,7 @@ This document describes the current running architecture and how to operate it. 
 - Sonarr (TV show automation)
 - Radarr (movie automation)
 - Shelfmark (book search and download by title or ISBN, routed through Gluetun)
-- Tdarr (H.265/≤1080p re-encoder, Intel iGPU-accelerated via VA-API)
+- smelt (H.265 re-encoder with web dashboard, Intel iGPU-accelerated)
 
 ### Media
 - Jellyfin (media server)
@@ -103,7 +103,7 @@ This stack is designed around and tested on an Intel N-series / Core Ultra U-cla
 | Component | Recommendation |
 |-----------|---------------|
 | CPU | Intel Core i5-1235U (or similar 12th-gen U/P-series) |
-| iGPU | Intel Iris Xe (required for VA-API hardware transcode in Jellyfin, Seanime, Tdarr) |
+| iGPU | Intel Iris Xe (required for VA-API hardware transcode in Jellyfin, Seanime, smelt) |
 | RAM | 16 GB minimum (32 GB recommended) — 16 GB is workable with zRAM enabled (see below) |
 | Boot/data drive | 250 GB NVMe SSD minimum for OS + Docker bind-mounts |
 | Bulk media | Any additional storage (HDD, second SSD, NAS mount) for `/mnt/docker` or media libraries |
@@ -133,7 +133,7 @@ sudo tailscale up
 
 ### Intel VA-API Drivers (Hardware Acceleration)
 
-Required for Tdarr H.265 re-encoding and Jellyfin/Seanime hardware decode. On 12th-gen Intel (Alder Lake / Iris Xe) use the `iHD` driver, not the legacy `i965`:
+Required for smelt H.265 re-encoding and Jellyfin/Seanime hardware decode. On 12th-gen Intel (Alder Lake / Iris Xe) use the `iHD` driver, not the legacy `i965`:
 
 **Fedora:**
 ```bash
@@ -291,7 +291,7 @@ Common endpoints:
 - `https://sonarr.<TS_DOMAIN>`
 - `https://radarr.<TS_DOMAIN>`
 - `https://music.<TS_DOMAIN>` (Music Grabber)
-- `https://tdarr.<TS_DOMAIN>`
+- `https://smelt.<TS_DOMAIN>`
 - `https://jellyfin.<TS_DOMAIN>`
 - `https://anime.<TS_DOMAIN>`
 - `https://navidrome.<TS_DOMAIN>`
@@ -320,7 +320,6 @@ Extras routes are defined but commented in `core/Caddyfile`:
   - Exception: `DNS` (AdGuard on 53/tcp+udp) — system-level DNS requirement
   - Exception: Torrent protocol ports (Gluetun on 6881/tcp+udp) — required for DHT peer connectivity
   - Exception: Forgejo SSH (host `2222`) — optional, can be replaced with Tailscale SSH
-  - Exception: Tdarr server port (8266) — required for external node connectivity
   - Exception: Minecraft (25565/tcp) — game protocol, direct TCP, no HTTP proxy
 - qBittorrent uses `network_mode: service:gluetun` (no independent network)
 - Prowlarr and Shelfmark are also routed through Gluetun
@@ -341,6 +340,7 @@ Use `.env.example` as the source of truth. Important groups:
 - System: `TZ`, `PUID`, `PGID`, `HOST_MOUNT_ROOT`
 - Core/Tailscale/Caddy: `TS_DOMAIN`, `TS_AUTHKEY`, `TS_TAG`, `ACME_EMAIL`, `LOCAL_DOMAIN`
 - ARR VPN: `VPN_*`, `OPENVPN_USER`, `OPENVPN_PASSWORD`
+- ARR: `SMELT_API_TOKEN`
 - Cloud: `IMMICH_DB_PASSWORD`, `REDIS_PASSWORD`, `NEXTCLOUD_*`
 - Cloud: `ONLYOFFICE_JWT_SECRET`, `JWT_HEADER`
 - Cloud: `HLBUILDER_DB_PASSWORD`, `HLBUILDER_SECRETS_KEY`
@@ -360,7 +360,7 @@ Some services need UI-driven setup after containers are healthy:
 - Nextcloud OnlyOffice: install/enable the OnlyOffice app in Nextcloud, set the document server URL to `http://onlyoffice/`, and use `ONLYOFFICE_JWT_SECRET` with header `Authorization`
 - Pocket ID: configure providers/apps/policies via `https://pocketid.<TS_DOMAIN>`
 - Uptime Kuma: create monitors in UI at `https://uptime.<TS_DOMAIN>`
-- Tdarr: create a Flow at `https://tdarr.<TS_DOMAIN>` that (1) transcodes to H.265 using the `hevc_vaapi` encoder and (2) scales to ≤1080p. Add your media libraries pointing to `/media/tv`, `/media/movies`, `/media/anime`, `/media/music`.
+- smelt: sign in at `https://smelt.<TS_DOMAIN>` with `SMELT_API_TOKEN`, then add programs for `/media/tv`, `/media/movies` and `/media/anime`. Programs that replace originals cannot be undone, so try one without that option first.
 - HLBuilder: login is disabled (anyone on the tailnet is Local Admin). For MCP, open `https://hl.<TS_DOMAIN>` → Settings → MCP access → Create token (shown once), then save it to `~/.config/opencode/hlbuilder-token` (no trailing newline, `chmod 600`) and add an `mcp.hlbuilder` remote entry to `opencode.jsonc` with header `Authorization: Bearer {file:~/.config/opencode/hlbuilder-token}`, URL `https://hl.<TS_DOMAIN>/mcp`
 - Calibre-Web Automated: log in at `https://books.<TS_DOMAIN>` as `admin` / `admin123` and change the password immediately
 - Shelfmark (`https://shelfmark.<TS_DOMAIN>`): enable authentication; in Settings add the Prowlarr API key and the qBittorrent login; for direct downloads, turn on Direct Download and add your own mirror URLs (none ship with the app)
