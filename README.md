@@ -162,6 +162,22 @@ Add your user to the `render` group so Docker containers can access `/dev/dri` w
 sudo usermod -aG render,video $USER
 ```
 
+### Jellyfin transcoding
+
+Jellyfin keeps these in its data directory, not in this repo, so set them once
+in Dashboard → Playback → Transcoding after a fresh install:
+
+- Hardware acceleration: **Intel QuickSync (QSV)**, device `/dev/dri/renderD128`
+- Hardware decoding: H264, HEVC, MPEG2, VC1, VP8, VP9, AV1, HEVC 10bit, VP9
+  10bit, HEVC RExt 8/10bit and 12bit
+- Low-power H.264 and HEVC encoders: on (the iGPU loads the HuC firmware)
+- Allow encoding in HEVC: on; AV1: off (Iris Xe decodes AV1 but can't encode it)
+- Tone mapping: on, BT.2390 (uses OpenCL, which the `jellyfin-opencl-intel`
+  mod in `media/docker-compose.yml` installs; it applies Dolby Vision metadata)
+- Throttle transcodes and delete segments: on
+- Dashboard → Playback → Trickplay: hardware decoding and encoding on,
+  keyframe-only extraction on
+
 ### Memory: zRAM + Swap
 
 With 16 GB RAM, enable zRAM and set a swap of 10–15 GB. This keeps the system stable when Immich ML, Nextcloud, and media containers all run concurrently.
