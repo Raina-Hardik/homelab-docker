@@ -12,6 +12,8 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
       - DOTNET_SYSTEM_NET_DISABLEIPV6=1
+      # OpenCL for tone mapping HDR and Dolby Vision on the iGPU when a client needs SDR.
+      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
     volumes:
       - ${HOST_MOUNT_ROOT:-/mnt/docker}/jellyfin:/config
       - ${HOST_MOUNT_ROOT:-/mnt/docker}/media/tv:/data/tvshows
